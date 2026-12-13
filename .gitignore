@@ -26,6 +26,8 @@ backend/data/processed/
 *.csv
 *.parquet
 *.xlsx
+!data/**/*.csv
+!data/**/*.parquet
 !backend/knowledge/**/*.md
 
 # Model artifacts
