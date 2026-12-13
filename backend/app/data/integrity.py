@@ -125,16 +125,9 @@ def check_data_integrity(
     result.total_unique_claims = len(carrier_ids | inpatient_ids | outpatient_ids)
     
     # Check for duplicates within each type
-    def get_duplicates(df: pd.DataFrame, expected_cols: List[str]) -> set:
-        col = next((c for c in expected_cols if c in df.columns), None)
-        if col is None:
-            return set()
-        values = df[col].dropna().astype(str)
-        return set(values.values) - set(values.unique())
-
-    carrier_dups = get_duplicates(carrier_df, ["CLM_ID"])
-    inpatient_dups = get_duplicates(inpatient_df, ["clm_id"])
-    outpatient_dups = get_duplicates(outpatient_df, ["CLM_ID"])
+    carrier_dups = set(carrier_df["CLM_ID"].dropna().astype(str).values) - set(carrier_df["CLM_ID"].dropna().astype(str).unique())
+    inpatient_dups = set(inpatient_df["clm_id"].dropna().astype(str).values) - set(inpatient_df["clm_id"].dropna().astype(str).unique())
+    outpatient_dups = set(outpatient_df["CLM_ID"].dropna().astype(str).values) - set(outpatient_df["CLM_ID"].dropna().astype(str).unique())
     
     if carrier_dups:
         result.carrier_duplicates = list(carrier_dups)
@@ -153,17 +146,9 @@ def check_data_integrity(
         result.is_healthy = False
     
     # Check for orphans: claims in unified but not in their type-specific CSV
-    unified_id_col = next((c for c in ["CLAIM_ID", "claim_id"] if c in unified_df.columns), None)
-    unified_type_col = next((c for c in ["CLAIM_TYPE", "claim_type"] if c in unified_df.columns), None)
-    if unified_id_col is None or unified_type_col is None:
-        carrier_in_unified: set = set()
-        inpatient_in_unified: set = set()
-        outpatient_in_unified: set = set()
-    else:
-        unified_types = unified_df[unified_type_col].astype(str).str.upper()
-        carrier_in_unified = set(unified_df.loc[unified_types == "CARRIER", unified_id_col].dropna().astype(str).unique())
-        inpatient_in_unified = set(unified_df.loc[unified_types == "INPATIENT", unified_id_col].dropna().astype(str).unique())
-        outpatient_in_unified = set(unified_df.loc[unified_types == "OUTPATIENT", unified_id_col].dropna().astype(str).unique())
+    carrier_in_unified = unified_df[unified_df["CLAIM_TYPE"] == "CARRIER"]["CLAIM_ID"].astype(str).unique()
+    inpatient_in_unified = unified_df[unified_df["CLAIM_TYPE"] == "INPATIENT"]["CLAIM_ID"].astype(str).unique()
+    outpatient_in_unified = unified_df[unified_df["CLAIM_TYPE"] == "OUTPATIENT"]["CLAIM_ID"].astype(str).unique()
     
     carrier_orphans_in_unified = set(carrier_in_unified) - carrier_ids
     inpatient_orphans_in_unified = set(inpatient_in_unified) - inpatient_ids

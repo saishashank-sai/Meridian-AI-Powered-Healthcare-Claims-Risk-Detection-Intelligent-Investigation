@@ -88,7 +88,7 @@ class DataRepository:
             self.outpatient_df,
             self.claims_df,
         )
-        print(self.integrity_check.log_summary().encode("ascii", "replace").decode("ascii"))
+        print(self.integrity_check.log_summary())
         
         # Build claim evidence lookup: claim_id -> ClaimEvidence
         self._claim_evidence_cache: Dict[str, ClaimEvidence] = {}
@@ -100,16 +100,10 @@ class DataRepository:
         self._load_provider_evidence_cache()
 
     def _load_claims(self) -> pd.DataFrame:
-        if not Path(self.claim_csv_path).exists():
-            print(f"[WARN] Claim risk CSV not found: {self.claim_csv_path}")
-            return self._normalize_claims(pd.DataFrame())
         df = pd.read_csv(self.claim_csv_path, low_memory=False)
         return self._normalize_claims(df)
 
     def _load_providers(self) -> pd.DataFrame:
-        if not Path(self.provider_csv_path).exists():
-            print(f"[WARN] Provider risk CSV not found: {self.provider_csv_path}")
-            return self._normalize_providers(pd.DataFrame())
         df = pd.read_csv(self.provider_csv_path, low_memory=False)
         return self._normalize_providers(df)
 
@@ -224,17 +218,6 @@ class DataRepository:
             self._claim_evidence_cache[claim_id] = evidence
 
     def _normalize_claims(self, df: pd.DataFrame) -> pd.DataFrame:
-        if df.empty:
-            return pd.DataFrame(columns=[
-                "claim_id",
-                "provider_id",
-                "claim_type",
-                "claim_risk_score",
-                "risk_level",
-                "risk_rank",
-                "risk_priority",
-                "claim_date",
-            ])
         claim_id_col = next((c for c in ["CLAIM_ID", "clm_id", "CLM_ID"] if c in df.columns), None)
         provider_id_col = next((c for c in ["PROVIDER_ID", "provider_id"] if c in df.columns), None)
         claim_type_col = next((c for c in ["CLAIM_TYPE", "claim_type"] if c in df.columns), None)
@@ -314,15 +297,6 @@ class DataRepository:
         return str(value).strip().replace(".0", "")
 
     def _normalize_providers(self, df: pd.DataFrame) -> pd.DataFrame:
-        if df.empty:
-            return pd.DataFrame(columns=[
-                "npi",
-                "provider_type",
-                "state",
-                "provider_risk_score",
-                "provider_risk_level",
-                "top_risk_reasons",
-            ])
         npi_col = next((c for c in ["npi", "NPI"] if c in df.columns), None)
         risk_score_col = next((c for c in ["risk_score_0_100", "RISK_SCORE_0_100"] if c in df.columns), None)
         risk_level_col = next((c for c in ["risk_category", "RISK_CATEGORY"] if c in df.columns), None)
