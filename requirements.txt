@@ -1,0 +1,51 @@
+# ---------- Configuration ----------
+python-dotenv>=1.0.1
+pyyaml>=6.0.2
+
+# ---------- Data Processing ----------
+pandas>=2.0.0
+numpy>=1.26.0
+openpyxl>=3.1.0
+requests>=2.31.0
+tqdm>=4.66.0
+
+# ---------- Machine Learning ----------
+scikit-learn>=1.3.0
+joblib>=1.3.0
+
+# ---------- Explainability ----------
+shap>=0.44.0
+
+# ---------- Embeddings / RAG ----------
+sentence-transformers>=3.0.0
+faiss-cpu>=1.8.0
+rank-bm25>=0.2.2
+
+# ---------- Structured Data ----------
+duckdb>=1.0.0
+
+# ---------- LLM ----------
+openai>=1.40.0
+groq>=0.4.0
+
+# ---------- Backend API ----------
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+
+# ---------- Testing ----------
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# ---------- Optional Development ----------
+# mypy>=1.4.0
+# types-requests
+
+fastapi==0.115.0
+uvicorn==0.30.6
+pandas==2.2.3
+numpy==2.1.2
+pydantic==2.9.2
+pydantic-settings==2.4.0
+pytest==8.3.3
+fastparquet==2024.11.0
